@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сочи — Планировщик поездки</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e0e;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --bg4: #252525;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0ede8;
+  --text2: rgba(240,237,232,0.55);
+  --text3: rgba(240,237,232,0.3);
+  --accent: #e8c87a;
+  --accent2: #c4a95a;
+  --teal: #5ec4a8;
+  --coral: #e87a6a;
+  --purple: #9b87f5;
+  --r: 12px;
+  --r2: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Onest',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.header{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:100;backdrop-filter:blur(10px)}
+.logo{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:600;letter-spacing:0.05em;color:var(--accent)}
+.logo span{color:var(--text2);font-weight:300}
+.header-actions{display:flex;gap:8px}
+
+/* TABS */
+.tabs{display:flex;gap:2px;padding:16px 24px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:'Onest',sans-serif;font-size:12px;font-weight:500;padding:7px 14px;border-radius:99px;border:1px solid transparent;color:var(--text2);cursor:pointer;background:none;white-space:nowrap;transition:all .2s}
+.tab.active{background:var(--accent);color:#0e0e0e;font-weight:600}
+.tab:hover:not(.active){border-color:var(--border2);color:var(--text)}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:1fr 380px;height:calc(100vh - 105px)}
+@media(max-width:900px){.main{grid-template-columns:1fr;height:auto}}
+
+/* LISTS PANEL */
+.panel{overflow-y:auto;padding:20px 24px;scrollbar-width:thin;scrollbar-color:var(--bg4) transparent}
+.panel-title{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;margin-bottom:14px}
+
+/* CATEGORY FILTER */
+.cat-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.cat-btn{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);color:var(--text2);cursor:pointer;background:none;transition:all .15s;font-family:'Onest',sans-serif}
+.cat-btn.on{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+
+/* CARDS */
+.cards{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;transition:all .2s;cursor:default}
+.card:hover{border-color:var(--border2);background:var(--bg3)}
+.card-ico{width:32px;height:32px;border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.card-body{flex:1;min-width:0}
+.card-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;line-height:1.3}
+.card-desc{font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:6px}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--border);color:var(--text3)}
+.badge.price{color:var(--accent);border-color:rgba(232,200,122,0.25);background:rgba(232,200,122,0.07)}
+.add-btn{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:none;border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;line-height:1}
+.add-btn:hover{background:var(--accent);border-color:var(--accent);color:#0e0e0e}
+.add-btn.added{background:var(--teal);border-color:var(--teal);color:#0e0e0e}
+
+/* CUSTOM ITEM INPUT */
+.custom-input-wrap{background:var(--bg2);border:1px dashed var(--border2);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
+.custom-input-wrap .row{display:flex;gap:8px;margin-bottom:8px}
+.custom-input-wrap input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-family:'Onest',sans-serif;font-size:12px;padding:7px 10px;outline:none}
+.custom-input-wrap input:focus{border-color:var(--border2)}
+.custom-input-wrap input::placeholder{color:var(--text3)}
+.custom-input-wrap .row2{display:flex;gap:8px}
+.ci-btn{font-family:'Onest',sans-serif;font-size:11px;padding:6px 12px;border-radius:var(--r2);border:none;cursor:pointer;font-weight:500;transition:all .2s}
+.ci-btn.add{background:var(--accent);color:#0e0e0e}
+.ci-btn.cancel{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.show-custom{width:100%;background:none;border:1px dashed var(--border);border-radius:var(--r);color:var(--text2);font-family:'Onest',sans-serif;font-size:12px;padding:9px;cursor:pointer;transition:all .2s;margin-bottom:8px}
+.show-custom:hover{border-color:var(--border2);color:var(--text)}
+
+/* PLANNER PANEL */
+.planner{background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--bg4) transparent}
+.planner-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.planner-title{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.08em;color:var(--text)}
+.days-nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+.day-btn{font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid var(--border);color:var(--text2);cursor:pointer;background:none;font-family:'Onest',sans-serif;transition:all .15s}
+.day-btn.active{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+.add-day-btn{font-size:11px;padding:5px 10px;border-radius:99px;border:1px dashed var(--border);color:var(--text3);cursor:pointer;background:none;font-family:'Onest',sans-serif;transition:all .15s}
+.add-day-btn:hover{border-color:var(--border2);color:var(--text2)}
+.day-label{font-family:'Unbounded',sans-serif;font-size:10px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px}
+.day-date-input{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text2);font-family:'Onest',sans-serif;font-size:11px;padding:4px 8px;margin-bottom:10px;width:100%}
+.day-items{display:flex;flex-direction:column;gap:6px;min-height:60px;margin-bottom:10px}
+.day-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:8px 10px;display:flex;align-items:flex-start;gap:8px}
+.day-item-ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.day-item-body{flex:1;min-width:0}
+.day-item-name{font-size:12px;font-weight:500;color:var(--text);line-height:1.3}
+.day-item-price{font-size:10px;color:var(--accent);margin-top:2px}
+.day-item-remove{flex-shrink:0;background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0;line-height:1;transition:color .15s}
+.day-item-remove:hover{color:var(--coral)}
+.empty-day{border:1px dashed var(--border);border-radius:var(--r2);padding:20px;text-align:center;color:var(--text3);font-size:12px}
+
+/* BUDGET */
+.budget-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.budget-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0}
+.budget-label{color:var(--text2)}
+.budget-val{font-weight:500;color:var(--text)}
+.budget-total{border-top:1px solid var(--border);margin-top:6px;padding-top:6px}
+.budget-total .budget-label{color:var(--accent);font-weight:600}
+.budget-total .budget-val{color:var(--accent);font-family:'Unbounded',sans-serif;font-size:13px}
+
+/* ACTION BTNS */
+.action-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.action-btn{width:100%;font-family:'Onest',sans-serif;font-size:12px;font-weight:500;padding:10px 14px;border-radius:var(--r2);border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.action-btn.primary{background:var(--accent);color:#0e0e0e}
+.action-btn.primary:hover{background:var(--accent2)}
+.action-btn.secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.action-btn.secondary:hover{border-color:var(--border2);color:var(--text)}
+.action-btn.teal{background:rgba(94,196,168,0.15);color:var(--teal);border:1px solid rgba(94,196,168,0.25)}
+.action-btn.teal:hover{background:rgba(94,196,168,0.25)}
+
+/* SHARE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:90%;max-width:420px}
+.modal-title{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.modal-desc{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+.share-url{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px 12px;font-size:11px;color:var(--teal);word-break:break-all;margin-bottom:12px;font-family:monospace;line-height:1.5}
+.modal-btns{display:flex;gap:8px}
+.modal-btn{flex:1;font-family:'Onest',sans-serif;font-size:12px;font-weight:500;padding:9px;border-radius:var(--r2);border:none;cursor:pointer;transition:all .2s}
+.modal-btn.copy{background:var(--accent);color:#0e0e0e}
+.modal-btn.close{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.hidden{display:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border2);border-radius:99px;padding:10px 20px;font-size:12px;color:var(--text);z-index:300;transition:transform .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* MAP hint */
+.map-hint{font-size:11px;color:var(--text3);text-align:center;padding:8px;line-height:1.5}
+
+/* SECTION */
+.section{display:none}
+.section.active{display:flex;flex-direction:column;flex:1}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">СОЧИ <span>/ планировщик</span></div>
+  <div class="header-actions">
+    <button class="action-btn secondary" style="padding:7px 12px;font-size:11px;" onclick="shareTrip()">⬆ Поделиться</button>
+  </div>
+</div>
+
+<div style="display:flex;gap:2px;padding:12px 24px 0;border-bottom:1px solid var(--border);overflow-x:auto" class="tabs">
+  <button class="tab active" onclick="switchTab('catalog',this)">🗂 Каталог</button>
+  <button class="tab" onclick="switchTab('planner-full',this)">📅 Программа</button>
+  <button class="tab" onclick="switchTab('budget-full',this)">💰 Бюджет</button>
+  <button class="tab" onclick="switchTab('map-tab',this)">🗺 Карта</button>
+</div>
+
+<div class="main">
+
+<!-- LEFT: CATALOG / TABS -->
+<div class="panel" id="catalog-panel">
+
+  <div id="catalog" class="section active" style="display:block">
+    <div class="panel-title">Все места</div>
+    <div class="cat-filters" id="cat-filters">
+      <button class="cat-btn on" onclick="filterCat('all',this)">Все</button>
+      <button class="cat-btn" onclick="filterCat('hotel',this)">🏨 Отели</button>
+      <button class="cat-btn" onclick="filterCat('walk',this)">🚶 Пешком</button>
+      <button class="cat-btn" onclick="filterCat('excursion',this)">🚗 Экскурсии</button>
+      <button class="cat-btn" onclick="filterCat('food',this)">🍽 Рестораны</button>
+      <button class="cat-btn" onclick="filterCat('spa',this)">🧖 Спа</button>
+      <button class="cat-btn" onclick="filterCat('unusual',this)">✨ Необычное</button>
+    </div>
+
+    <button class="show-custom" onclick="toggleCustom()">+ Добавить своё место</button>
+    <div class="custom-input-wrap hidden" id="custom-form">
+      <div class="row">
+        <input id="ci-name" placeholder="Название места" />
+        <input id="ci-price" placeholder="Цена ₽/чел" style="width:110px;flex:none" />
+      </div>
+      <div class="row">
+        <input id="ci-desc" placeholder="Описание (необязательно)" />
+      </div>
+      <div class="row2">
+        <select id="ci-cat" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text2);font-family:'Onest',sans-serif;font-size:12px;padding:6px 8px;flex:1">
+          <option value="walk">🚶 Пешком</option>
+          <option value="excursion">🚗 Экскурсия</option>
+          <option value="food">🍽 Ресторан</option>
+          <option value="spa">🧖 Спа</option>
+          <option value="unusual">✨ Необычное</option>
+          <option value="hotel">🏨 Отель</option>
+        </select>
+        <button class="ci-btn add" onclick="addCustomItem()">Добавить</button>
+        <button class="ci-btn cancel" onclick="toggleCustom()">Отмена</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards-list"></div>
+  </div>
+
+  <div id="planner-full" class="section" style="display:none">
+    <div class="panel-title">Программа по дням</div>
+    <div id="pf-days-nav" class="days-nav"></div>
+    <div id="pf-day-content"></div>
+  </div>
+
+  <div id="budget-full" class="section" style="display:none">
+    <div class="panel-title">Бюджет поездки</div>
+    <div id="budget-full-content"></div>
+  </div>
+
+  <div id="map-tab" class="section" style="display:none">
+    <div class="panel-title">Карта маршрута</div>
+    <div id="map-items-list" style="margin-bottom:12px"></div>
+    <button class="action-btn teal" onclick="openMap()" style="margin-bottom:8px">🗺 Открыть маршрут в Google Maps</button>
+    <div class="map-hint">Маршрут строится через все добавленные в программу места в порядке дней.</div>
+  </div>
+
+</div>
+
+<!-- RIGHT: PLANNER -->
+<div class="planner" id="planner-sidebar">
+  <div class="planner-header">
+    <div class="planner-title">МОЯ ПРОГРАММА</div>
+  </div>
+
+  <div class="days-nav" id="days-nav-sb"></div>
+  <button class="add-day-btn" onclick="addDay()" style="margin-bottom:14px">+ День</button>
+
+  <div id="day-view-sb"></div>
+
+  <div class="budget-card" id="budget-sidebar">
+    <div class="budget-row budget-total">
+      <span class="budget-label">Итого</span>
+      <span class="budget-val" id="total-budget">0 ₽</span>
+    </div>
+  </div>
+
+  <div class="action-btns">
+    <button class="action-btn primary" onclick="shareTrip()">⬆ Поделиться программой</button>
+    <button class="action-btn teal" onclick="openMap()">🗺 Маршрут на карте</button>
+    <button class="action-btn secondary" onclick="clearAll()">🗑 Очистить всё</button>
+  </div>
+</div>
+
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay hidden" id="share-modal">
+  <div class="modal">
+    <div class="modal-title">Поделиться программой</div>
+    <div class="modal-desc">Скопируйте ссылку и отправьте другу — он увидит вашу полную программу с местами и бюджетом.</div>
+    <div class="share-url" id="share-url">Генерация...</div>
+    <div class="modal-btns">
+      <button class="modal-btn copy" onclick="copyUrl()">📋 Скопировать</button>
+      <button class="modal-btn close" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+const CATALOG = [
+  // HOTELS
+  {id:'h1',cat:'hotel',ico:'🏨',name:'Bridge Resort 4★',desc:'Лучший all-inclusive в Адлере. Бассейны, бар, 150 м до моря, Олимпийский парк рядом.',price:20000,badges:['All-inclusive','Бассейн','У моря'],lat:43.3903,lng:39.9894},
+  {id:'h2',cat:'hotel',ico:'🏨',name:'Montevillе 4★',desc:'Клубный апарт-отель в центре Сочи. Подогреваемый бассейн 25 м, закрытая территория, Дендрарий рядом. Рейтинг 4.8.',price:12000,badges:['Центр Сочи','Бассейн','Клубный'],lat:43.5848,lng:39.7203},
+  {id:'h3',cat:'hotel',ico:'🏨',name:'Grand Cascade 5★',desc:'5 звёзд в центре Сочи. Спа MIR, бассейн, хамам, сауна. Ресторан BRO&N от Аркадия Новикова. 5 мин до пляжа.',price:25000,badges:['5★','Спа','BRO&N Novikov'],lat:43.5815,lng:39.7198},
+  {id:'h4',cat:'hotel',ico:'🏨',name:'Alean Family Sputnik 4★',desc:'Санаторный all-inclusive с большой территорией, лечебной базой и пляжем.',price:15000,badges:['All-inclusive','Санаторий','Спа'],lat:43.4100,lng:39.9600},
+  {id:'h5',cat:'hotel',ico:'🏨',name:'АкваЛоо',desc:'All-inclusive + круглогодичный крытый аквапарк. Ближайший к турецкому формату.',price:13000,badges:['All-inclusive','Аквапарк'],lat:43.6748,lng:39.6060},
+  {id:'h6',cat:'hotel',ico:'🏕',name:'Глэмпинг «В потоке»',desc:'Треугольные домики с панорамными окнами и купелью в горах Красной Поляны.',price:8000,badges:['Глэмпинг','Горы','Купель'],lat:43.6728,lng:40.1993},
+  // WALK
+  {id:'w1',cat:'walk',ico:'🏟',name:'Олимпийский парк',desc:'Стадионы, факел, набережная. Вечером — бесплатное шоу поющих фонтанов.',price:0,badges:['Бесплатно','Вечером'],lat:43.4094,lng:39.9714},
+  {id:'w2',cat:'walk',ico:'🏛',name:'Музей «Моя Россия»',desc:'Современный интерактивный этнографический музей прямо в Олимпийском парке.',price:600,badges:['~600 ₽/чел','Современно'],lat:43.4094,lng:39.9714},
+  {id:'w3',cat:'walk',ico:'🌳',name:'Дендрарий',desc:'100-летний ботанический парк. Канатная дорога через парк с видом на море.',price:400,badges:['~400 ₽/чел','Природа'],lat:43.5720,lng:39.7430},
+  {id:'w4',cat:'walk',ico:'💧',name:'Агурские водопады',desc:'Три уровня водопадов в субтропическом лесу + Орлиные скалы. ~2 часа прогулки.',price:250,badges:['~250 ₽/чел','2 км'],lat:43.5582,lng:39.8258},
+  {id:'w5',cat:'walk',ico:'🌊',name:'Набережная Имеретинской бухты',desc:'Длинная современная набережная у Олимпийского парка. Рестораны, кафе, виды.',price:0,badges:['Бесплатно','Современно'],lat:43.3980,lng:39.9650},
+  {id:'w6',cat:'walk',ico:'🌴',name:'Парк «Ривьера»',desc:'Исторический парк 1898 года с пальмами. Второй парк альпак «Пача Мама».',price:200,badges:['~200 ₽/чел','Парк'],lat:43.5935,lng:39.7250},
+  // EXCURSIONS
+  {id:'e1',cat:'excursion',ico:'🚡',name:'Роза Хутор — канатная дорога',desc:'Подъём до 2200 м, одна из длиннейших канатных дорог Европы. 40 мин от Адлера.',price:3500,badges:['~3 500 ₽/чел','Самостоятельно'],lat:43.6656,lng:40.3011},
+  {id:'e2',cat:'excursion',ico:'⛵',name:'Аренда яхты (3–4 часа)',desc:'Своей компанией в открытое море. Дельфины, шампанское, вид на Сочи с воды.',price:4000,badges:['~12–18 т ₽/яхта','Самостоятельно'],lat:43.5780,lng:39.7270},
+  {id:'e3',cat:'excursion',ico:'🏔',name:'Каньон Псахо — джип-тур',desc:'Дикое ущелье со скалами в плюще. Только с гидом на внедорожнике.',price:2500,badges:['~2 500 ₽/чел','С гидом'],lat:43.4880,lng:39.9800},
+  {id:'e4',cat:'excursion',ico:'💦',name:'33 водопада',desc:'Каскад из 33 водопадов в самшитовой роще реки Шахе. ~2 ч от Адлера.',price:1500,badges:['~1 500 ₽/чел','Экскурсия'],lat:43.9500,lng:39.5700},
+  {id:'e5',cat:'excursion',ico:'🍵',name:'Чайные плантации Солох-Аул',desc:'Родина русского чая. Усадьба Кошмана, дегустация, горная деревня.',price:1500,badges:['~1 500 ₽/чел','Экскурсия'],lat:43.7500,lng:39.8000},
+  {id:'e6',cat:'excursion',ico:'🏔',name:'Гора Ахун и башня',desc:'Смотровая башня на 663 м с панорамой всего побережья от Туапсе до Абхазии.',price:500,badges:['~500 ₽/чел','Самостоятельно'],lat:43.5346,lng:39.8421},
+  // FOOD
+  {id:'f1',cat:'food',ico:'🍖',name:'«Кавказский аул»',desc:'Этнический ресторан в лесу у Агурских водопадов. Шашлык, хинкали, живая музыка.',price:1500,badges:['Кавказская кухня','~1 500 ₽/чел'],lat:43.5580,lng:39.8250},
+  {id:'f2',cat:'food',ico:'🍷',name:'«По тихому» — гастробар',desc:'Черноморская кухня. Сомелье подбирает вино индивидуально под блюдо.',price:2000,badges:['Гастробар','~2 000 ₽/чел'],lat:43.5870,lng:39.7210},
+  {id:'f3',cat:'food',ico:'🌿',name:'«Солох» — авторская кухня',desc:'Атмосферный ресторан в горах в концепции slow food. Паштет из кролика, локальные продукты.',price:2500,badges:['Авторская кухня','~2 500 ₽/чел'],lat:43.7500,lng:39.8000},
+  {id:'f4',cat:'food',ico:'🍴',name:'Lucky Dze — Адлер',desc:'Один из лучших по отзывам в Адлере. Авторская кухня с кавказскими мотивами.',price:2000,badges:['Авторская','~2 000 ₽/чел'],lat:43.4310,lng:39.9340},
+  {id:'f5',cat:'food',ico:'🏔',name:'Панорамные рестораны Роза Хутор',desc:'Рестораны на разных высотах с видом на горы. Маралятина, форель, крафтовое пиво.',price:1500,badges:['Горный ресторан','~1 500 ₽/чел'],lat:43.6656,lng:40.3011},
+  {id:'f6',cat:'food',ico:'🍺',name:'«Фрау Марта» — Адлер',desc:'Пивной ресторан в немецком стиле. Крафтовое пиво, сытная еда, шумная атмосфера.',price:1200,badges:['Пивной','~1 200 ₽/чел'],lat:43.4320,lng:39.9350},
+  {id:'f7',cat:'food',ico:'🍕',name:'BRO&N by Novikov Group',desc:'Ресторан Аркадия Новикова в Grand Cascade. Итальянская кухня, пицца из каменной печи.',price:2500,badges:['Novikov Group','Итальянская','~2 500 ₽/чел'],lat:43.5815,lng:39.7198},
+  // SPA
+  {id:'s1',cat:'spa',ico:'🧖',name:'Wellness Club BR (Bridge Resort)',desc:'Акватермальная зона, бассейны, сауны, массаж. Входит в all-inclusive.',price:0,badges:['Включено в отель','Бассейн'],lat:43.3903,lng:39.9894},
+  {id:'s2',cat:'spa',ico:'♨️',name:'Термальные источники (Красная Поляна)',desc:'Горячие минеральные источники в горах. Купание на свежем воздухе в ноябре.',price:500,badges:['~500 ₽/чел','С экскурсией'],lat:43.6728,lng:40.1993},
+  {id:'s3',cat:'spa',ico:'💆',name:'Rosa Springs Spa (5★, Роза Хутор)',desc:'Один из лучших спа России. Термальные бассейны, панорамные сауны с видом на горы.',price:5000,badges:['~5 000+ ₽/чел','Люкс'],lat:43.6656,lng:40.3011},
+  {id:'s4',cat:'spa',ico:'🪵',name:'Русская баня с чаном в глэмпинге',desc:'Баня с купелью у реки в лесу. Eco Village Sochi, «В потоке».',price:750,badges:['~3 000 ₽/компания','Необычно'],lat:43.6728,lng:40.1993},
+  {id:'s5',cat:'spa',ico:'💧',name:'Серные ванны Мацеста',desc:'Легендарные сероводородные ванны. Их принимал Сталин. Лечебный эффект.',price:1000,badges:['~1 000 ₽/чел','Лечебный'],lat:43.5463,lng:39.8021},
+  {id:'s6',cat:'spa',ico:'💆',name:'MIR Spa & Beauty (Grand Cascade)',desc:'Спа-комплекс 5★ с ритуалами для лица и тела. Хамам, травяная баня, соляная комната.',price:3000,badges:['~3 000 ₽/чел','5★ Спа'],lat:43.5815,lng:39.7198},
+  // UNUSUAL
+  {id:'u1',cat:'unusual',ico:'🗿',name:'Дольмены Красной Поляны',desc:'Мегалиты возрастом 3–5 тысяч лет в лесу. Происхождение до сих пор неизвестно.',price:1500,badges:['Мистика','С гидом'],lat:43.6728,lng:40.1993},
+  {id:'u2',cat:'unusual',ico:'🦴',name:'Ахштырская пещера',desc:'Стоянка первобытных людей с наскальными рисунками и костями пещерного медведя.',price:500,badges:['Археология','~500 ₽/чел'],lat:43.5300,lng:39.9800},
+  {id:'u3',cat:'unusual',ico:'🍵',name:'Солох-Аул — «деревня вдов»',desc:'Деревня только вдов + родина русского чая. Плантации Кошмана, дегустация.',price:1500,badges:['История','Гастро'],lat:43.7500,lng:39.8000},
+  {id:'u4',cat:'unusual',ico:'🦙',name:'Парк альпак «Пача Мама»',desc:'Перуанские альпаки на высоте 1100 м в горах Кавказа. Первый такой парк в России.',price:1100,badges:['Уникально','~1 100 ₽/чел'],lat:43.6656,lng:40.3011},
+  {id:'u5',cat:'unusual',ico:'🏛',name:'Дача Сталина',desc:'Секретная дача в сосновом лесу над морем. Оригинальная мебель, бильярд. Всё как при жизни.',price:700,badges:['История','~700 ₽/чел'],lat:43.6050,lng:39.7380},
+  {id:'u6',cat:'unusual',ico:'⚗️',name:'Серные ванны Мацеста',desc:'Природные сероводородные источники +35°C. Экзотика советской эпохи.',price:1000,badges:['Экзотика','~1 000 ₽/чел'],lat:43.5463,lng:39.8021},
+];
+
+// ===================== STATE =====================
+let days = [{label:'День 1',date:'01.11',items:[]}];
+let activeDayIdx = 0;
+let activeCat = 'all';
+let persons = 4;
+let customItems = [];
+
+// Load from URL if shared
+function loadFromUrl() {
+  try {
+    const hash = location.hash.slice(1);
+    if (!hash) return;
+    const data = JSON.parse(decodeURIComponent(atob(hash)));
+    if (data.days) days = data.days;
+    if (data.custom) customItems = data.custom;
+    if (data.persons) persons = data.persons;
+  } catch(e) {}
+}
+loadFromUrl();
+
+// ===================== RENDER =====================
+function getAllItems() {
+  return [...CATALOG, ...customItems];
+}
+
+function renderCards() {
+  const all = getAllItems();
+  const filtered = activeCat === 'all' ? all : all.filter(i => i.cat === activeCat);
+  const addedIds = days.flatMap(d => d.items.map(i => i.id));
+  const html = filtered.map(item => {
+    const isAdded = addedIds.includes(item.id);
+    return `<div class="card" id="card-${item.id}">
+      <div class="card-ico" style="background:${catColor(item.cat)}">${item.ico}</div>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-meta">
+          ${item.price > 0 ? `<span class="badge price">${item.price.toLocaleString('ru')} ₽/чел</span>` : '<span class="badge price">Бесплатно</span>'}
+          ${item.badges.slice(0,2).map(b=>`<span class="badge">${b}</span>`).join('')}
+        </div>
+      </div>
+      <button class="add-btn ${isAdded?'added':''}" onclick="addToDay('${item.id}')" title="${isAdded?'Уже добавлено':'Добавить в программу'}">${isAdded?'✓':'+'}</button>
+    </div>`;
+  }).join('');
+  document.getElementById('cards-list').innerHTML = html || '<div style="color:var(--text3);font-size:12px;padding:20px 0;text-align:center">Ничего не найдено</div>';
+}
+
+function catColor(cat) {
+  const m = {hotel:'rgba(155,135,245,0.15)',walk:'rgba(94,196,168,0.15)',excursion:'rgba(232,200,122,0.15)',food:'rgba(232,122,106,0.15)',spa:'rgba(94,196,168,0.15)',unusual:'rgba(232,200,122,0.15)'};
+  return m[cat]||'rgba(255,255,255,0.05)';
+}
+
+function renderDaysSidebar() {
+  const nav = document.getElementById('days-nav-sb');
+  nav.innerHTML = days.map((d,i) => `<button class="day-btn ${i===activeDayIdx?'active':''}" onclick="setDay(${i})">${d.label}</button>`).join('');
+  renderDayView();
+  renderBudget();
+}
+
+function renderDayView() {
+  const day = days[activeDayIdx];
+  const html = `
+    <div class="day-label">${day.label} — ${day.date||''}</div>
+    <input class="day-date-input" type="text" placeholder="Дата (напр. 01.11)" value="${day.date||''}" onchange="days[${activeDayIdx}].date=this.value;renderDaysSidebar()" />
+    <div class="day-items" id="day-items-sb">
+      ${day.items.length ? day.items.map((item,ii) => `
+        <div class="day-item">
+          <div class="day-item-ico">${item.ico}</div>
+          <div class="day-item-body">
+            <div class="day-item-name">${item.name}</div>
+            ${item.price>0?`<div class="day-item-price">${(item.price*persons).toLocaleString('ru')} ₽ на ${persons} чел</div>`:'<div class="day-item-price">Бесплатно</div>'}
+          </div>
+          <button class="day-item-remove" onclick="removeFromDay(${activeDayIdx},${ii})">×</button>
+        </div>`).join('') : '<div class="empty-day">Нажмите + у места в каталоге</div>'}
+    </div>`;
+  document.getElementById('day-view-sb').innerHTML = html;
+}
+
+function renderBudget() {
+  const total = days.reduce((sum,d) => sum + d.items.reduce((s,i) => s + (i.price||0)*persons, 0), 0);
+  document.getElementById('total-budget').textContent = total.toLocaleString('ru') + ' ₽';
+}
+
+function renderPlannerFull() {
+  const nav = document.getElementById('pf-days-nav');
+  nav.innerHTML = days.map((d,i) => `<button class="day-btn ${i===activeDayIdx?'active':''}" onclick="setDay(${i});renderPlannerFull()">${d.label}</button>`).join('');
+  nav.innerHTML += `<button class="add-day-btn" onclick="addDay();renderPlannerFull()">+ День</button>`;
+  const day = days[activeDayIdx];
+  const content = `
+    <div class="day-label">${day.label}</div>
+    <input class="day-date-input" type="text" placeholder="Дата (напр. 01.11)" value="${day.date||''}" onchange="days[${activeDayIdx}].date=this.value;renderPlannerFull()" />
+    <div class="day-items">
+      ${day.items.length ? day.items.map((item,ii) => `
+        <div class="day-item">
+          <div class="day-item-ico">${item.ico}</div>
+          <div class="day-item-body">
+            <div class="day-item-name">${item.name}</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">${item.desc.substring(0,60)}...</div>
+            ${item.price>0?`<div class="day-item-price">${(item.price*persons).toLocaleString('ru')} ₽ на ${persons} чел</div>`:'<div class="day-item-price">Бесплатно</div>'}
+          </div>
+          <button class="day-item-remove" onclick="removeFromDay(${activeDayIdx},${ii});renderPlannerFull()">×</button>
+        </div>`).join('') : '<div class="empty-day">Добавьте места из каталога →</div>'}
+    </div>
+    <div style="margin-top:8px">
+      <button class="add-day-btn" onclick="if(confirm('Удалить этот день?')){days.splice(${activeDayIdx},1);activeDayIdx=Math.max(0,activeDayIdx-1);renderPlannerFull();renderDaysSidebar()}" style="color:var(--coral);border-color:rgba(232,122,106,0.25)">🗑 Удалить день</button>
+    </div>`;
+  document.getElementById('pf-day-content').innerHTML = content;
+}
+
+function renderBudgetFull() {
+  let html = '';
+  days.forEach(d => {
+    const dayTotal = d.items.reduce((s,i) => s + (i.price||0)*persons, 0);
+    if (!d.items.length) return;
+    html += `<div class="budget-card" style="margin-bottom:10px">
+      <div class="budget-row" style="margin-bottom:6px"><span style="font-family:'Unbounded',sans-serif;font-size:10px;color:var(--text)">${d.label} ${d.date?'('+d.date+')':''}</span></div>
+      ${d.items.map(i => `<div class="budget-row"><span class="budget-label">${i.ico} ${i.name}</span><span class="budget-val">${i.price>0?(i.price*persons).toLocaleString('ru')+' ₽':'Бесплатно'}</span></div>`).join('')}
+      <div class="budget-row budget-total"><span class="budget-label">День итого</span><span class="budget-val">${dayTotal.toLocaleString('ru')} ₽</span></div>
+    </div>`;
+  });
+  const total = days.reduce((sum,d) => sum + d.items.reduce((s,i) => s + (i.price||0)*persons, 0), 0);
+  html += `<div style="display:flex;gap:8px;margin-bottom:12px">
+    <div style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Человек</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px">
+        <button onclick="persons=Math.max(1,persons-1);renderBudgetFull();renderBudget()" style="background:var(--bg4);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:2px 8px;cursor:pointer;font-size:14px">−</button>
+        <span style="font-family:'Unbounded',sans-serif;font-size:16px;color:var(--accent)">${persons}</span>
+        <button onclick="persons++;renderBudgetFull();renderBudget()" style="background:var(--bg4);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:2px 8px;cursor:pointer;font-size:14px">+</button>
+      </div>
+    </div>
+    <div style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px">На человека</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:16px;color:var(--teal)">${(total/persons).toLocaleString('ru')} ₽</div>
+    </div>
+  </div>
+  <div class="budget-card"><div class="budget-row budget-total"><span class="budget-label">ИТОГО НА ${persons} ЧЕЛ</span><span class="budget-val">${total.toLocaleString('ru')} ₽</span></div></div>`;
+  if (!days.some(d => d.items.length)) html = '<div style="color:var(--text3);font-size:12px;padding:20px 0;text-align:center">Добавьте места в программу</div>';
+  document.getElementById('budget-full-content').innerHTML = html;
+}
+
+function renderMapTab() {
+  const allItems = days.flatMap(d => d.items);
+  if (!allItems.length) {
+    document.getElementById('map-items-list').innerHTML = '<div style="color:var(--text3);font-size:12px;padding:20px 0;text-align:center">Добавьте места в программу</div>';
+    return;
+  }
+  let html = '';
+  days.forEach((d,di) => {
+    if (!d.items.length) return;
+    html += `<div style="margin-bottom:10px"><div style="font-size:10px;color:var(--accent);font-family:'Unbounded',sans-serif;margin-bottom:6px">${d.label} ${d.date?'('+d.date+')':''}</div>`;
+    d.items.forEach((item,ii) => {
+      html += `<div class="day-item" style="margin-bottom:4px">
+        <div class="day-item-ico">${item.ico}</div>
+        <div class="day-item-body"><div class="day-item-name">${item.name}</div></div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('map-items-list').innerHTML = html;
+}
+
+// ===================== ACTIONS =====================
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => {s.classList.remove('active');s.style.display='none'});
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.style.display = 'block';
+  if (id === 'planner-full') renderPlannerFull();
+  if (id === 'budget-full') renderBudgetFull();
+  if (id === 'map-tab') renderMapTab();
+  document.getElementById('planner-sidebar').style.display = (id==='catalog') ? '' : 'none';
+}
+
+function filterCat(cat, btn) {
+  activeCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderCards();
+}
+
+function addToDay(id) {
+  const item = getAllItems().find(i => i.id === id);
+  if (!item) return;
+  days[activeDayIdx].items.push({...item});
+  renderCards();
+  renderDaysSidebar();
+  showToast('✓ Добавлено в ' + days[activeDayIdx].label);
+}
+
+function removeFromDay(dayIdx, itemIdx) {
+  days[dayIdx].items.splice(itemIdx, 1);
+  renderCards();
+  renderDaysSidebar();
+}
+
+function setDay(idx) {
+  activeDayIdx = idx;
+  renderDaysSidebar();
+}
+
+function addDay() {
+  days.push({label:`День ${days.length+1}`,date:'',items:[]});
+  activeDayIdx = days.length - 1;
+  renderDaysSidebar();
+}
+
+function clearAll() {
+  if (!confirm('Очистить всю программу?')) return;
+  days = [{label:'День 1',date:'01.11',items:[]}];
+  activeDayIdx = 0;
+  renderCards();
+  renderDaysSidebar();
+  showToast('Программа очищена');
+}
+
+function toggleCustom() {
+  const f = document.getElementById('custom-form');
+  f.classList.toggle('hidden');
+}
+
+function addCustomItem() {
+  const name = document.getElementById('ci-name').value.trim();
+  const price = parseInt(document.getElementById('ci-price').value) || 0;
+  const desc = document.getElementById('ci-desc').value.trim() || 'Своё место';
+  const cat = document.getElementById('ci-cat').value;
+  if (!name) { showToast('Введите название'); return; }
+  const catIcos = {hotel:'🏨',walk:'🚶',excursion:'🚗',food:'🍽',spa:'🧖',unusual:'✨'};
+  const newItem = {
+    id: 'custom_' + Date.now(),
+    cat, ico: catIcos[cat]||'📍',
+    name, desc, price, badges: [price>0?`${price} ₽/чел`:'Бесплатно'],
+    lat: null, lng: null, custom: true
+  };
+  customItems.push(newItem);
+  document.getElementById('ci-name').value = '';
+  document.getElementById('ci-price').value = '';
+  document.getElementById('ci-desc').value = '';
+  toggleCustom();
+  renderCards();
+  showToast('✓ Место добавлено в каталог');
+}
+
+function shareTrip() {
+  const data = {days, custom: customItems, persons};
+  const encoded = btoa(encodeURIComponent(JSON.stringify(data)));
+  const url = location.href.split('#')[0] + '#' + encoded;
+  document.getElementById('share-url').textContent = url;
+  document.getElementById('share-modal').classList.remove('hidden');
+}
+
+function copyUrl() {
+  const url = document.getElementById('share-url').textContent;
+  navigator.clipboard.writeText(url).then(() => {
+    showToast('📋 Ссылка скопирована!');
+    closeModal();
+  }).catch(() => {
+    document.getElementById('share-url').select?.();
+    showToast('Скопируйте ссылку вручную');
+  });
+}
+
+function closeModal() {
+  document.getElementById('share-modal').classList.add('hidden');
+}
+
+function openMap() {
+  const allItems = days.flatMap(d => d.items).filter(i => i.lat && i.lng);
+  if (!allItems.length) { showToast('Добавьте места с координатами'); return; }
+  const waypoints = allItems.slice(1,-1).map(i => `${i.lat},${i.lng}`).join('|');
+  const origin = allItems[0].lat + ',' + allItems[0].lng;
+  const dest = allItems[allItems.length-1].lat + ',' + allItems[allItems.length-1].lng;
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`;
+  if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+  window.open(url, '_blank');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== INIT =====================
+renderCards();
+renderDaysSidebar();
+</script>
+</body>
+</html>
